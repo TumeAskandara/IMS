@@ -1,66 +1,28 @@
-2026-02-15 11:46:46.570813+01:00 jdbc[3]: exception
+2026-11-26 16:08:20.419650+01:00 jdbc[3]: exception
 org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 11:46:46.597730+01:00 jdbc[3]: exception
+2026-11-26 16:08:20.655113+01:00 jdbc[3]: exception
 org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 11:46:46.793370+01:00 jdbc[3]: exception
+2026-11-26 16:08:20.665107+01:00 jdbc[3]: exception
 org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 11:46:46.972648+01:00 jdbc[3]: exception
+2026-11-26 16:08:20.671988+01:00 jdbc[3]: exception
 org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 11:46:47.153708+01:00 jdbc[3]: exception
+2026-11-26 16:08:20.673990+01:00 jdbc[3]: exception
 org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 11:46:47.168627+01:00 jdbc[3]: exception
+2026-11-26 16:08:20.774038+01:00 jdbc[3]: exception
 org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 11:46:47.175642+01:00 jdbc[3]: exception
+2026-11-26 16:08:20.880747+01:00 jdbc[3]: exception
 org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 11:46:47.179997+01:00 jdbc[3]: exception
+2026-11-26 16:08:20.973244+01:00 jdbc[3]: exception
 org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 11:46:47.194786+01:00 jdbc[3]: exception
+2026-11-26 16:08:20.982783+01:00 jdbc[3]: exception
 org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 11:46:47.198732+01:00 jdbc[3]: exception
+2026-11-26 16:08:20.985746+01:00 jdbc[3]: exception
 org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 11:46:47.204421+01:00 jdbc[3]: exception
+2026-11-26 16:08:20.990748+01:00 jdbc[3]: exception
 org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 11:52:43.212319+01:00 jdbc[3]: exception
+2026-11-26 16:08:21.010787+01:00 jdbc[3]: exception
 org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 11:56:33.502275+01:00 jdbc[3]: exception
+2026-11-26 16:08:21.016784+01:00 jdbc[3]: exception
 org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 12:40:57.985191+01:00 jdbc[13]: exception
-org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 12:40:58.082633+01:00 jdbc[13]: exception
-org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 12:42:25.910941+01:00 jdbc[13]: exception
-org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 12:42:25.937765+01:00 jdbc[13]: exception
-org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 12:42:25.941230+01:00 jdbc[13]: exception
-org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 12:42:25.973843+01:00 jdbc[13]: exception
-org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 12:42:26.006870+01:00 jdbc[13]: exception
-org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 13:24:10.179872+01:00 jdbc[3]: exception
-org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 13:30:36.718079+01:00 jdbc[3]: exception
-org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 13:30:36.728613+01:00 jdbc[3]: exception
-org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 13:30:36.742259+01:00 jdbc[3]: exception
-org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 13:31:27.956197+01:00 jdbc[3]: exception
-org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 13:31:49.662493+01:00 jdbc[3]: exception
-org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 13:31:49.667053+01:00 jdbc[3]: exception
-org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 13:31:49.676891+01:00 jdbc[3]: exception
-org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 13:31:49.694979+01:00 jdbc[3]: exception
-org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 14:09:56.257080+01:00 jdbc[3]: exception
-org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 14:09:56.275139+01:00 jdbc[3]: exception
-org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 14:12:15.875636+01:00 jdbc[3]: exception
-org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]
-2026-02-15 14:12:15.879147+01:00 jdbc[3]: exception
+2026-11-26 16:08:21.020792+01:00 jdbc[3]: exception
 org.h2.jdbc.JdbcSQLNonTransientException: The object is already closed [90007-224]

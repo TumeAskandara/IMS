@@ -21,6 +21,7 @@ public class UserService {
     private final UserRepository userRepository;
     private final BranchRepository branchRepository;
     private final PasswordEncoder passwordEncoder;
+    private final TenantLimitService tenantLimitService;
 
     @Transactional(readOnly = true)
     public Page<User> getAllUsers(Pageable pageable) {
@@ -35,6 +36,9 @@ public class UserService {
 
     @Transactional
     public User createUser(UserRequest request) {
+        tenantLimitService.assertRoleAllowed(request.getRole());
+        tenantLimitService.assertCanAddUser();
+
         if (userRepository.existsByUsername(request.getUsername())) {
             throw new BadRequestException("Username already exists");
         }
@@ -64,15 +68,16 @@ public class UserService {
 
     @Transactional
     public User updateUser(Long id, UserRequest request) {
+        tenantLimitService.assertRoleAllowed(request.getRole());
         User user = getUserById(id);
 
-        if (!user.getUsername().equals(request.getUsername()) && 
-            userRepository.existsByUsername(request.getUsername())) {
+        if (!user.getUsername().equals(request.getUsername()) &&
+                userRepository.existsByUsername(request.getUsername())) {
             throw new BadRequestException("Username already exists");
         }
 
-        if (request.getEmail() != null && !request.getEmail().equals(user.getEmail()) && 
-            userRepository.existsByEmail(request.getEmail())) {
+        if (request.getEmail() != null && !request.getEmail().equals(user.getEmail()) &&
+                userRepository.existsByEmail(request.getEmail())) {
             throw new BadRequestException("Email already exists");
         }
 

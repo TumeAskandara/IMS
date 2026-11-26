@@ -21,16 +21,18 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response,
-                        AuthenticationException authException) throws IOException, ServletException {
-        
+                         AuthenticationException authException) throws IOException, ServletException {
+
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
 
         String message = "Authentication failed: ";
-        
+
         // Check for specific error types
         if (request.getAttribute("expired") != null) {
             message += "Token has expired. Please login again.";
+        } else if (request.getAttribute("company-disabled") != null) {
+            message += "Your company account is disabled. Please contact your provider.";
         } else if (request.getAttribute("invalid") != null) {
             message += "Invalid token. Please login again.";
         } else {

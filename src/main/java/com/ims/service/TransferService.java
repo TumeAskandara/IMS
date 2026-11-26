@@ -170,6 +170,14 @@ public class TransferService {
         }
 
         List<TransferItem> items = transfer.getTransferItems();
+
+        // Default to shipped quantities when no quantities are provided
+        if (receivedQuantities == null || receivedQuantities.isEmpty()) {
+            receivedQuantities = items.stream()
+                    .map(TransferItem::getQuantityShipped)
+                    .toList();
+        }
+
         if (receivedQuantities.size() != items.size()) {
             throw new BadRequestException("Received quantities count mismatch");
         }
@@ -236,13 +244,13 @@ public class TransferService {
 
     @Transactional(readOnly = true)
     public StockTransfer getTransferById(Long id) {
-        return stockTransferRepository.findById(id)
+        return stockTransferRepository.findByIdWithItems(id)
                 .orElseThrow(() -> new ResourceNotFoundException("StockTransfer", "id", id));
     }
 
     @Transactional(readOnly = true)
     public Page<StockTransfer> getAllTransfers(Pageable pageable) {
-        return stockTransferRepository.findAll(pageable);
+        return stockTransferRepository.findAllWithItems(pageable);
     }
 
     private String generateTransferNumber(Branch source, Branch destination) {

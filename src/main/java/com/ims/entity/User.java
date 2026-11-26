@@ -7,7 +7,10 @@ import lombok.*;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 @Entity
-@Table(name = "users")
+@Table(name = "users", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_users_company_username", columnNames = {"company_id", "username"}),
+        @UniqueConstraint(name = "uk_users_company_email", columnNames = {"company_id", "email"})
+})
 @Getter
 @Setter
 @NoArgsConstructor
@@ -20,7 +23,7 @@ public class User extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 50)
+    @Column(nullable = false, length = 50)
     private String username;
 
     @Column(nullable = false)
@@ -30,7 +33,7 @@ public class User extends BaseEntity {
     @Column(name = "full_name", nullable = false, length = 100)
     private String fullName;
 
-    @Column(unique = true, length = 100)
+    @Column(length = 100)
     private String email;
 
     @Column(name = "phone_number", length = 20)

@@ -72,10 +72,10 @@ public class TransferController {
     }
 
     @PatchMapping("/{id}/receive")
-    @Operation(summary = "Confirm receipt", description = "Confirm receipt with quantities")
+    @Operation(summary = "Confirm receipt", description = "Confirm receipt. Optionally provide per-item received quantities; defaults to shipped quantities.")
     public ResponseEntity<ApiResponse<StockTransfer>> receiveTransfer(
             @PathVariable Long id,
-            @RequestBody List<Integer> receivedQuantities
+            @RequestBody(required = false) List<Integer> receivedQuantities
     ) {
         StockTransfer transfer = transferService.receiveTransfer(id, receivedQuantities);
         return ResponseEntity.ok(ApiResponse.success("Transfer received", transfer));
@@ -85,7 +85,7 @@ public class TransferController {
     @Operation(summary = "Reject transfer")
     public ResponseEntity<ApiResponse<StockTransfer>> rejectTransfer(
             @PathVariable Long id,
-            @RequestParam String reason
+            @RequestParam(required = false, defaultValue = "") String reason
     ) {
         StockTransfer transfer = transferService.rejectTransfer(id, reason);
         return ResponseEntity.ok(ApiResponse.success("Transfer rejected", transfer));

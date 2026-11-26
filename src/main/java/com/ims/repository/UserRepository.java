@@ -28,4 +28,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     List<User> findByBranchIdAndIsDeletedFalse(Long branchId);
     
     Page<User> findByRoleAndIsDeletedFalse(Role role, Pageable pageable);
+
+    long countByIsDeletedFalse();
 }

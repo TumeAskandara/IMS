@@ -1,10 +1,12 @@
 package com.ims.exception;
 
 import com.ims.dto.response.ApiResponse;
+import com.ims.tenant.TenantViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -64,7 +66,24 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Object>> handleAuthenticationException(Exception ex) {
         return ResponseEntity
                 .status(HttpStatus.UNAUTHORIZED)
-                .body(ApiResponse.error("Invalid username or password"));
+                .body(ApiResponse.error("Invalid company, username or password"));
+    }
+
+    @ExceptionHandler(DisabledException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ResponseEntity<ApiResponse<Object>> handleDisabledException(DisabledException ex) {
+        return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)
+                .body(ApiResponse.error("Your company account is disabled. Please contact your provider."));
+    }
+
+    /** Another company's record: reported exactly like a record that does not exist. */
+    @ExceptionHandler(TenantViolationException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ResponseEntity<ApiResponse<Object>> handleTenantViolation(TenantViolationException ex) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(ApiResponse.error("Resource not found"));
     }
 
     @ExceptionHandler(AccessDeniedException.class)
@@ -78,9 +97,19 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ResponseEntity<ApiResponse<Object>> handleGlobalException(Exception ex) {
+        // Hibernate may wrap a tenant violation raised inside an entity callback
+        for (Throwable cause = ex; cause != null; cause = cause.getCause()) {
+            if (cause instanceof TenantViolationException) {
+                return handleTenantViolation((TenantViolationException) cause);
+            }
+            if (cause.getCause() == cause) {
+                break;
+            }
+        }
+
         // Log the full exception for debugging
         ex.printStackTrace();
-        
+
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(ApiResponse.error("An error occurred: " + ex.getMessage()));

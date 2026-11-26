@@ -2,42 +2,105 @@ package com.ims.config;
 
 import com.ims.entity.Branch;
 import com.ims.entity.Category;
+import com.ims.entity.Company;
 import com.ims.entity.Product;
 import com.ims.entity.User;
 import com.ims.enums.Role;
 import com.ims.repository.BranchRepository;
 import com.ims.repository.CategoryRepository;
+import com.ims.repository.CompanyRepository;
 import com.ims.repository.ProductRepository;
 import com.ims.repository.UserRepository;
+import com.ims.service.CompanyService;
+import com.ims.tenant.TenantContext;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 
+
 @Component
 @RequiredArgsConstructor
 @Slf4j
 public class DataInitializer implements CommandLineRunner {
 
+    private static final String DEFAULT_PLATFORM_PASSWORD = "ChangeMe@123";
+    private static final String DEMO_COMPANY_CODE = "demo";
+
+    private final CompanyRepository companyRepository;
     private final UserRepository userRepository;
     private final BranchRepository branchRepository;
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
     private final PasswordEncoder passwordEncoder;
 
+    @Value("${ims.platform.admin-username:superadmin}")
+    private String platformAdminUsername;
+
+    @Value("${ims.platform.admin-password:" + DEFAULT_PLATFORM_PASSWORD + "}")
+    private String platformAdminPassword;
+
+    @Value("${ims.platform.admin-email:superadmin@ims.local}")
+    private String platformAdminEmail;
+
+    @Value("${ims.seed-demo-company:true}")
+    private boolean seedDemoCompany;
+
     @Override
     public void run(String... args) {
-        if (userRepository.count() == 0) {
-            log.info("Initializing database with sample data...");
-            initializeData();
-            log.info("Sample data initialized successfully!");
+        Company platform = companyRepository.findByIsPlatformTrue()
+                .orElseGet(() -> companyRepository.save(Company.builder()
+                        .code(CompanyService.PLATFORM_COMPANY_CODE)
+                        .name("Platform")
+                        .isPlatform(true)
+                        .isActive(true)
+                        .build()));
+
+        TenantContext.runAs(platform.getId(), this::ensurePlatformAdmin);
+
+        if (seedDemoCompany && !companyRepository.existsByCodeIgnoreCase(DEMO_COMPANY_CODE)) {
+            log.info("Creating demo company with sample data...");
+            Company demo = companyRepository.save(Company.builder()
+                    .code(DEMO_COMPANY_CODE)
+                    .name("Demo Auto Parts")
+                    .email("demo@ims.com")
+                    .country("Cameroon")
+                    .isActive(true)
+                    .isPlatform(false)
+                    .build());
+            TenantContext.runAs(demo.getId(), this::seedDemoData);
+            log.info("Demo company created: sign in with companyCode '{}'", DEMO_COMPANY_CODE);
         }
     }
 
-    private void initializeData() {
+    private void ensurePlatformAdmin() {
+        if (userRepository.existsByUsername(platformAdminUsername)) {
+            return;
+        }
+
+        userRepository.save(User.builder()
+                .username(platformAdminUsername)
+                .password(passwordEncoder.encode(platformAdminPassword))
+                .fullName("Platform Administrator")
+                .email(platformAdminEmail)
+                .role(Role.SUPER_ADMIN)
+                .isActive(true)
+                .build());
+
+        log.info("Platform administrator '{}' created (company code '{}')",
+                platformAdminUsername, CompanyService.PLATFORM_COMPANY_CODE);
+        if (DEFAULT_PLATFORM_PASSWORD.equals(platformAdminPassword)) {
+            log.warn("The platform administrator uses the DEFAULT password. "
+                    + "Set IMS_PLATFORM_ADMIN_PASSWORD before going to production!");
+        }
+    }
+
+    /** Runs inside the demo company: every row below is stamped with its company id. */
+    private void seedDemoData() {
         // Create Branches
         Branch mainBranch = Branch.builder()
                 .code("BR01")

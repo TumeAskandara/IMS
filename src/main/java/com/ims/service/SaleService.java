@@ -10,6 +10,7 @@ import com.ims.enums.StockMovementType;
 import com.ims.exception.BadRequestException;
 import com.ims.exception.ResourceNotFoundException;
 import com.ims.repository.*;
+import com.ims.tenant.TenantContext;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -20,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,6 +38,7 @@ public class SaleService {
     private final StockMovementRepository stockMovementRepository;
     private final CreditAccountRepository creditAccountRepository;
     private final DebtRepository debtRepository;
+    private final CompanyRepository companyRepository;
 
     @Transactional
     public Sale createSale(SaleRequest request) {
@@ -62,8 +65,8 @@ public class SaleService {
 
             if (inventory.getQuantityAvailable() < itemReq.getQuantity()) {
                 throw new BadRequestException(
-                        "Insufficient stock for " + product.getName() + 
-                        ". Available: " + inventory.getQuantityAvailable());
+                        "Insufficient stock for " + product.getName() +
+                                ". Available: " + inventory.getQuantityAvailable());
             }
 
             BigDecimal lineTotal = itemReq.getUnitPrice()
@@ -131,8 +134,8 @@ public class SaleService {
         }
 
         // Handle credit sale
-        if (request.getPaymentMethod() == PaymentMethod.CREDIT && 
-            amountDue.compareTo(BigDecimal.ZERO) > 0) {
+        if (request.getPaymentMethod() == PaymentMethod.CREDIT &&
+                amountDue.compareTo(BigDecimal.ZERO) > 0) {
             createDebtRecord(savedSale, request.getCreditAccountId(), request.getDueDate());
         }
 
@@ -204,11 +207,24 @@ public class SaleService {
         creditAccountRepository.save(creditAccount);
     }
 
+    /**
+     * Invoice number: [companyPrefix-]BRANCH-INV-yyyyMMdd-00001.
+     * The sequence counts today's sales of the branch, so the date (not just the year) must be
+     * part of the number or the second day's first invoice would collide with the first day's.
+     */
     private String generateInvoiceNumber(Branch branch) {
         Long count = saleRepository.getTodaySalesCount(branch.getId(), LocalDateTime.now().toLocalDate().atStartOfDay());
-        return String.format("%s-INV-%d-%05d", 
-                branch.getCode(), 
-                LocalDateTime.now().getYear(), 
+
+        String prefix = companyRepository.findById(TenantContext.require())
+                .map(Company::getInvoicePrefix)
+                .filter(p -> !p.isBlank())
+                .map(p -> p + "-")
+                .orElse("");
+
+        return String.format("%s%s-INV-%s-%05d",
+                prefix,
+                branch.getCode(),
+                LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE),
                 count + 1);
     }
 

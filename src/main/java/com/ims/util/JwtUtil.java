@@ -17,6 +17,9 @@ import java.util.function.Function;
 @Component
 public class JwtUtil {
 
+    /** Name of the claim holding the id of the company the user signed in to. */
+    private static final String COMPANY_ID_CLAIM = "cid";
+
     @Value("${jwt.secret}")
     private String secret;
 
@@ -56,14 +59,27 @@ public class JwtUtil {
         return extractExpiration(token).before(new Date());
     }
 
-    public String generateAccessToken(UserDetails userDetails) {
-        Map<String, Object> claims = new HashMap<>();
-        return createToken(claims, userDetails.getUsername(), accessTokenExpiration);
+    /**
+     * Company (tenant) the token was issued for, or {@code null} for a token that carries none
+     * (e.g. issued before the system became multi-company).
+     */
+    public Long extractCompanyId(String token) {
+        Object value = extractClaim(token, claims -> claims.get(COMPANY_ID_CLAIM));
+        return value instanceof Number number ? number.longValue() : null;
     }
 
-    public String generateRefreshToken(UserDetails userDetails) {
+    public String generateAccessToken(UserDetails userDetails, Long companyId) {
+        return createToken(companyClaims(companyId), userDetails.getUsername(), accessTokenExpiration);
+    }
+
+    public String generateRefreshToken(UserDetails userDetails, Long companyId) {
+        return createToken(companyClaims(companyId), userDetails.getUsername(), refreshTokenExpiration);
+    }
+
+    private Map<String, Object> companyClaims(Long companyId) {
         Map<String, Object> claims = new HashMap<>();
-        return createToken(claims, userDetails.getUsername(), refreshTokenExpiration);
+        claims.put(COMPANY_ID_CLAIM, companyId);
+        return claims;
     }
 
     private String createToken(Map<String, Object> claims, String subject, Long expiration) {

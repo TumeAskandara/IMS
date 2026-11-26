@@ -19,4 +19,6 @@ public interface BranchRepository extends JpaRepository<Branch, Long> {
     List<Branch> findByIsActiveTrueAndIsDeletedFalse();
     
     Page<Branch> findByIsDeletedFalse(Pageable pageable);
+
+    long countByIsDeletedFalse();
 }

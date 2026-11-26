@@ -10,7 +10,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "stock_transfers")
+@Table(name = "stock_transfers", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_transfers_company_number", columnNames = {"company_id", "transfer_number"})
+})
 @Getter
 @Setter
 @NoArgsConstructor
@@ -22,7 +24,7 @@ public class StockTransfer extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "transfer_number", nullable = false, unique = true, length = 50)
+    @Column(name = "transfer_number", nullable = false, length = 50)
     private String transferNumber;
 
     @ManyToOne(fetch = FetchType.EAGER)
@@ -63,8 +65,8 @@ public class StockTransfer extends BaseEntity {
     @Column(name = "rejection_reason", columnDefinition = "TEXT")
     private String rejectionReason;
 
-    @OneToMany(mappedBy = "stockTransfer", cascade = CascadeType.ALL, orphanRemoval = true)
-    @JsonManagedReference  // THIS BREAKS THE CIRCULAR REFERENCE
+    @OneToMany(mappedBy = "stockTransfer", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @JsonManagedReference
     @Builder.Default
     private List<TransferItem> transferItems = new ArrayList<>();
 
