@@ -21,7 +21,7 @@ public class SaleItem extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sale_id", nullable = false)
-    @JsonBackReference  // THIS BREAKS THE CIRCULAR REFERENCE
+    @JsonBackReference
     private Sale sale;
 
     @ManyToOne(fetch = FetchType.EAGER)
@@ -31,6 +31,10 @@ public class SaleItem extends BaseEntity {
     @Column(nullable = false)
     private Integer quantity;
 
+    @Column(name = "quantity_returned")
+    @Builder.Default
+    private Integer quantityReturned = 0;
+
     @Column(name = "unit_price", precision = 10, scale = 2, nullable = false)
     private BigDecimal unitPrice;
 
@@ -39,4 +43,25 @@ public class SaleItem extends BaseEntity {
 
     @Column(name = "line_total", precision = 12, scale = 2, nullable = false)
     private BigDecimal lineTotal;
+
+    // Helper method to get subtotal (alias for lineTotal)
+    public BigDecimal getSubtotal() {
+        return lineTotal;
+    }
+
+    public int getReturnableQuantity() {
+        return quantity - (quantityReturned != null ? quantityReturned : 0);
+    }
+
+    public void addReturnedQuantity(int qty) {
+        if (quantityReturned == null) {
+            quantityReturned = 0;
+        }
+        if (quantityReturned + qty > quantity) {
+            throw new IllegalArgumentException(
+                    "Total returned quantity (" + (quantityReturned + qty) +
+                    ") cannot exceed original quantity (" + quantity + ")");
+        }
+        this.quantityReturned += qty;
+    }
 }

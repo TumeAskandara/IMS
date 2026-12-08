@@ -20,6 +20,10 @@ public class BranchInventory extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version = 0L;
+
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "branch_id", nullable = false)
     @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
@@ -41,4 +45,16 @@ public class BranchInventory extends BaseEntity {
 
     @Column(name = "last_restock_date")
     private java.time.LocalDateTime lastRestockDate;
+
+    // Helper method to get quantity (for AnalyticsService compatibility)
+    public Integer getQuantity() {
+        return quantityOnHand; // Return quantityOnHand for backward compatibility
+    }
+
+    // Helper method to set quantity (for backward compatibility)
+    public void setQuantity(int quantity) {
+        this.quantityOnHand = quantity;
+        // Update available quantity (available = on hand - reserved)
+        this.quantityAvailable = this.quantityOnHand - this.quantityReserved;
+    }
 }

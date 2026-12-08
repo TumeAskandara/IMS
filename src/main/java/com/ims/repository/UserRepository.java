@@ -1,5 +1,6 @@
 package com.ims.repository;
 
+import com.ims.entity.Branch;
 import com.ims.entity.User;
 import com.ims.enums.Role;
 import org.springframework.data.domain.Page;
