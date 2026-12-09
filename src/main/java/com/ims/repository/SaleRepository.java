@@ -192,6 +192,17 @@ public interface SaleRepository extends JpaRepository<Sale, Long> {
             @Param("since") LocalDateTime since
     );
 
+    @Query("""
+        SELECT COUNT(s) FROM Sale s
+        WHERE s.branch.id = :branchId
+        AND s.saleDate >= :start
+        AND s.isDeleted = false
+        """)
+    Long getTodaySalesCount(
+            @Param("branchId") Long branchId,
+            @Param("start") LocalDateTime start
+    );
+
     // ==========================================
     // ALL-BRANCH AGGREGATION QUERIES
     // ==========================================

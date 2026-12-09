@@ -484,14 +484,25 @@ public class TransferService {
     }
 
     @Transactional(readOnly = true)
-    public StockTransfer getTransferById(Long id) {
-        return stockTransferRepository.findByIdWithItems(id)
-                .orElseThrow(() -> new ResourceNotFoundException("StockTransfer", "id", id));
+    public StockTransferDTO getTransferById(Long id) {
+        return mapToDTO(getTransferEntityById(id));
     }
 
     @Transactional(readOnly = true)
-    public Page<StockTransfer> getAllTransfers(Pageable pageable) {
-        return stockTransferRepository.findAllWithItems(pageable);
+    public Page<StockTransferDTO> getAllTransfers(Pageable pageable) {
+        return stockTransferRepository.findAllWithItems(pageable).map(this::mapToDTO);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<StockTransferDTO> getTransfersByBranch(Long branchId, Pageable pageable) {
+        return stockTransferRepository.findBySourceBranchIdOrDestinationBranchId(
+                branchId, branchId, pageable).map(this::mapToDTO);
+    }
+
+    private StockTransfer getTransferEntityById(Long id) {
+        return stockTransferRepository.findByIdWithItems(id)
+                .orElseGet(() -> stockTransferRepository.findById(id)
+                        .orElseThrow(() -> new ResourceNotFoundException("StockTransfer", "id", id)));
     }
 
     private String generateTransferNumber(Branch source, Branch destination) {

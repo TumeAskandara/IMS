@@ -97,7 +97,7 @@ public class TransferController {
 
     @PatchMapping("/{id}/receive")
     @Operation(summary = "Confirm receipt", description = "Confirm receipt. Optionally provide per-item received quantities; defaults to shipped quantities.")
-    public ResponseEntity<ApiResponse<StockTransfer>> receiveTransfer(
+    public ResponseEntity<ApiResponse<StockTransferDTO>> receiveTransfer(
             @PathVariable Long id,
             @RequestBody(required = false) List<Integer> receivedQuantities
     ) {

@@ -38,6 +38,9 @@ public class SaleService {
     private final CreditAccountRepository creditAccountRepository;
     private final DebtRepository debtRepository;
     private final CompanyRepository companyRepository;
+    private final CustomerRepository customerRepository;
+    private final AuditLogService auditLogService;
+    private final ProfitMarginService profitMarginService;
 
     @Transactional
     public Sale createSale(SaleRequest request) {
@@ -209,7 +212,7 @@ public class SaleService {
         // Handle credit sale
         if (request.getPaymentMethod() == PaymentMethod.CREDIT &&
                 amountDue.compareTo(BigDecimal.ZERO) > 0) {
-            createDebtRecord(savedSale, request.getCreditAccountId(), request.getDueDate());
+            createDebtRecord(savedSale, request.getCreditAccountId(), request.getDueDate(), customer);
         }
 
         return savedSale;
@@ -292,13 +295,19 @@ public class SaleService {
      * part of the number or the second day's first invoice would collide with the first day's.
      */
     private String generateInvoiceNumber(Branch branch) {
-        Long count = saleRepository.getTodaySalesCount(branch.getId(), LocalDateTime.now().toLocalDate().atStartOfDay());
+        Long todayCount = saleRepository.getTodaySalesCount(
+                branch.getId(), LocalDateTime.now().toLocalDate().atStartOfDay());
+        long count = todayCount != null ? todayCount : 0L;
 
-        String prefix = companyRepository.findById(TenantContext.require())
-                .map(Company::getInvoicePrefix)
-                .filter(p -> !p.isBlank())
-                .map(p -> p + "-")
-                .orElse("");
+        String prefix = "";
+        Long companyId = TenantContext.get();
+        if (companyId != null) {
+            prefix = companyRepository.findById(companyId)
+                    .map(Company::getInvoicePrefix)
+                    .filter(p -> !p.isBlank())
+                    .map(p -> p + "-")
+                    .orElse("");
+        }
 
         return String.format("%s%s-INV-%s-%05d",
                 prefix,
