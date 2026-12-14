@@ -94,16 +94,27 @@ class ProductServiceTest {
         @Test
         @DisplayName("Should create product successfully")
         void shouldCreateProductSuccessfully() {
-            when(productRepository.existsBySku("BRK-001")).thenReturn(false);
+            // input as the controller builds it: no id, no SKU, no category
+            Product input = Product.builder()
+                    .name("Ceramic Brake Pads")
+                    .barcode("1234567890")
+                    .unitPrice(new BigDecimal("89.99"))
+                    .build();
+
             when(productRepository.existsByBarcode("1234567890")).thenReturn(false);
             when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
-            when(productRepository.save(any(Product.class))).thenReturn(product);
+            when(productRepository.existsBySku(anyString())).thenReturn(false);
+            when(productRepository.save(any(Product.class))).thenAnswer(invocation -> {
+                Product saved = invocation.getArgument(0);
+                saved.setId(1L);
+                return saved;
+            });
 
-            Product result = productService.createProduct(productRequest);
+            Product result = productService.createProduct(input, 1L);
 
-            assertThat(result).isNotNull();
-            assertThat(result.getSku()).isEqualTo("BRK-001");
+            assertThat(result.getSku()).matches("CER-\\d{6}-[A-Z2-9]{3}");
             assertThat(result.getName()).isEqualTo("Ceramic Brake Pads");
+            assertThat(result.getCategory()).isEqualTo(category);
             assertThat(result.getUnitPrice()).isEqualByComparingTo(new BigDecimal("89.99"));
 
             verify(productRepository).save(any(Product.class));
@@ -111,24 +122,11 @@ class ProductServiceTest {
         }
 
         @Test
-        @DisplayName("Should throw exception when SKU already exists")
-        void shouldThrowWhenSkuExists() {
-            when(productRepository.existsBySku("BRK-001")).thenReturn(true);
-
-            assertThatThrownBy(() -> productService.createProduct(productRequest))
-                    .isInstanceOf(BadRequestException.class)
-                    .hasMessageContaining("BRK-001");
-
-            verify(productRepository, never()).save(any());
-        }
-
-        @Test
         @DisplayName("Should throw exception when barcode already exists")
         void shouldThrowWhenBarcodeExists() {
-            when(productRepository.existsBySku("BRK-001")).thenReturn(false);
             when(productRepository.existsByBarcode("1234567890")).thenReturn(true);
 
-            assertThatThrownBy(() -> productService.createProduct(productRequest))
+            assertThatThrownBy(() -> productService.createProduct(product, 1L))
                     .isInstanceOf(BadRequestException.class)
                     .hasMessageContaining("barcode");
 
@@ -136,20 +134,16 @@ class ProductServiceTest {
         }
 
         @Test
-        @DisplayName("Should create product without category")
-        void shouldCreateProductWithoutCategory() {
-            productRequest.setCategoryId(null);
-            when(productRepository.existsBySku("BRK-001")).thenReturn(false);
-            when(productRepository.existsByBarcode("1234567890")).thenReturn(false);
-            when(productRepository.save(any(Product.class))).thenReturn(product);
+        @DisplayName("Should throw exception when category does not exist")
+        void shouldThrowWhenCategoryNotFound() {
+            when(categoryRepository.findById(99L)).thenReturn(Optional.empty());
 
-            Product result = productService.createProduct(productRequest);
+            assertThatThrownBy(() -> productService.createProduct(product, 99L))
+                    .isInstanceOf(ResourceNotFoundException.class);
 
-            assertThat(result).isNotNull();
-            verify(categoryRepository, never()).findById(any());
+            verify(productRepository, never()).save(any());
         }
     }
-
     @Nested
     @DisplayName("Get Product")
     class GetProduct {

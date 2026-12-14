@@ -13,10 +13,15 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 /**
  * Product Management Controller
@@ -36,27 +41,9 @@ import org.springframework.web.bind.annotation.*;
 public class ProductController {
 
     private final ProductService productService;
+    private final static DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yy HH:mm:ss");
 
-    /**
-     * Get All Products (Paginated)
-     * 
-     * GET /api/v1/products?page=0&size=20&sort=name,asc
-     * 
-     * Query Parameters:
-     * - page: Page number (default: 0)
-     * - size: Items per page (default: 20)
-     * - sort: Sort field,direction (default: id,asc)
-     * 
-     * Response:
-     * {
-     *   "success": true,
-     *   "data": {
-     *     "content": [...products...],
-     *     "totalElements": 150,
-     *     "totalPages": 8
-     *   }
-     * }
-     */
+
     @GetMapping
     @Operation(summary = "Get all products", description = "Retrieve paginated list of products")
     public ResponseEntity<ApiResponse<Page<Product>>> getAllProducts(
@@ -168,8 +155,46 @@ public class ProductController {
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     @Operation(summary = "Create product", description = "Add new product to catalog (Admin/Manager only)")
-    public ResponseEntity<ApiResponse<Product>> createProduct(@Valid @RequestBody ProductRequest request) {
-        Product createdProduct = productService.createProduct(request);
+    public ResponseEntity<ApiResponse<Product>> createProduct(
+            @RequestParam String name,
+            @RequestParam String sku,
+            @RequestParam Long categoryId,
+            @RequestParam (required = false) String brand,
+            @RequestParam String unit,
+            @RequestParam BigDecimal unitPrice,
+            @RequestParam BigDecimal costPrice,
+            @RequestParam Integer reorderLevel,
+            @RequestParam Integer minimumStock,
+            @RequestParam(defaultValue = "true") Boolean isActive,
+            @RequestParam(required = false) String description,
+            @RequestParam(required = false) String model,
+            @RequestParam(required = false) String barcode,
+            @RequestParam(required = false) String notes,
+            @RequestParam(required = false) String imageUrl,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate expiryDate) {
+
+        Product product = Product.builder()
+                .name(name)
+                .sku(sku)
+                .brand(brand)
+                .unit(unit)
+                .unitPrice(unitPrice)
+                .costPrice(costPrice)
+                .reorderLevel(reorderLevel)
+                .minimumStock(minimumStock)
+                .isActive(isActive)
+                .description(description)
+                .model(model)
+                // barcode is unique, so store blanks as null to avoid collisions
+                .barcode(barcode == null || barcode.isBlank() ? null : barcode.trim())
+                .notes(notes)
+                .imageUrl(imageUrl)
+                .expiryDate(expiryDate)
+                .build();
+
+        Product createdProduct = productService.createProduct(product, categoryId);
+
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(ApiResponse.success("Product created successfully", createdProduct));
