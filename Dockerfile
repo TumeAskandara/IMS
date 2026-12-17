@@ -7,8 +7,10 @@ WORKDIR /build
 
 # Cache dependencies first
 COPY pom.xml .
-RUN mvn dependency:go-offline -B
-
+RUN for i in 1 2 3 4 5; do \
+      mvn dependency:go-offline -B && break || \
+      (echo "Maven download failed. Retrying in 15 seconds..." && sleep 15); \
+    done
 # Copy source and build
 COPY src ./src
 RUN mvn package -DskipTests -B
