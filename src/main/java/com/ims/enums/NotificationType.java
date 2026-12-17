@@ -17,5 +17,6 @@ public enum NotificationType {
     EXPIRY_WARNING,            // Product approaching expiry
     PROFIT_MARGIN_WARNING,     // Selling below cost or low margin
     AUTO_REORDER,              // Auto-reorder PO created
-    STOCK_RECONCILIATION       // Stock reconciliation discrepancy
+    STOCK_RECONCILIATION,      // Stock reconciliation discrepancy
+    AI_WEEKLY_SUMMARY          // Scheduled owner business summary
 }

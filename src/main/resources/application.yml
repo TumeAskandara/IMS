@@ -87,6 +87,11 @@ spring:
           starttls:
             enable: true
 
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
 # ==========================================
 # NOTIFICATION CONFIGURATION
 # ==========================================
@@ -115,6 +120,23 @@ server:
 
 # Multi-company (multi-tenant) platform settings
 ims:
+  ai:
+    groq:
+      api-key: ${GROQ_API_KEY:}
+      model: ${GROQ_MODEL:llama-3.3-70b-versatile}
+      vision-model: ${GROQ_VISION_MODEL:meta-llama/llama-4-scout-17b-16e-instruct}
+    forecast:
+      default-lead-days: ${AI_DEFAULT_LEAD_DAYS:7}
+      safety-days: ${AI_SAFETY_DAYS:7}
+    pricing:
+      target-margin-percent: ${AI_TARGET_MARGIN_PERCENT:20}
+    weekly-summary:
+      enabled: ${AI_WEEKLY_SUMMARY_ENABLED:true}
+      cron: ${AI_WEEKLY_SUMMARY_CRON:0 0 8 * * MON}
+      zone: ${AI_WEEKLY_SUMMARY_ZONE:Africa/Douala}
+      language: ${AI_WEEKLY_SUMMARY_LANGUAGE:en}
+    alerts:
+      cron: ${AI_ALERTS_CRON:0 15 9 * * *}
   platform:
     # Built-in platform owner account, used to onboard companies (company code: "platform").
     admin-username: ${IMS_PLATFORM_ADMIN_USERNAME:superadmin}

@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -76,6 +77,15 @@ public class NotificationService {
             dispatchExternalNotifications(user, type, title, message);
         }
         log.info("Created {} notification for {} admin/manager users: {}", priority, adminsAndManagers.size(), title);
+    }
+
+    public void createNotificationForAllAdminsIfNotRecentlySent(
+            NotificationType type, NotificationPriority priority,
+            String title, String message, LocalDateTime createdAfter) {
+        if (notificationRepository.existsByTypeAndTitleAndCreatedAtAfter(type, title, createdAfter)) {
+            return;
+        }
+        createNotificationForAllAdmins(type, priority, title, message);
     }
 
     @Transactional(readOnly = true)
@@ -213,7 +223,7 @@ public class NotificationService {
                  PURCHASE_ORDER_RECEIVED, PURCHASE_ORDER_CANCELLED -> pref.getPurchaseOrderEmail();
             case TRANSFER_APPROVED, TRANSFER_REJECTED -> pref.getTransferEmail();
             case SALE_COMPLETED -> pref.getSaleEmail();
-            case SYSTEM_ALERT, USER_ACTION -> true;
+            case SYSTEM_ALERT, USER_ACTION, AI_WEEKLY_SUMMARY -> true;
             case EXPIRY_WARNING, PROFIT_MARGIN_WARNING, AUTO_REORDER, STOCK_RECONCILIATION -> pref.getLowStockEmail();
         };
     }
@@ -226,7 +236,7 @@ public class NotificationService {
                  PURCHASE_ORDER_RECEIVED, PURCHASE_ORDER_CANCELLED -> pref.getPurchaseOrderSms();
             case TRANSFER_APPROVED, TRANSFER_REJECTED -> pref.getTransferSms();
             case SALE_COMPLETED -> pref.getSaleSms();
-            case SYSTEM_ALERT, USER_ACTION -> true;
+            case SYSTEM_ALERT, USER_ACTION, AI_WEEKLY_SUMMARY -> true;
             case EXPIRY_WARNING, PROFIT_MARGIN_WARNING, AUTO_REORDER, STOCK_RECONCILIATION -> pref.getLowStockSms();
         };
     }

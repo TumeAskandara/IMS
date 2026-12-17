@@ -85,6 +85,20 @@ This is the **complete, production-ready backend** with ALL endpoints and featur
 - Debt summary
 - Low stock alerts
 
+### 🤖 **Read-only AI Shop Assistant**
+- Ask questions in English or French about top-selling products, overdue debts, and low stock
+- Answers are grounded in read-only tools that use the authenticated company's data
+- Responses include the underlying data and date range for verification
+- AI cannot modify stock, prices, debts, sales, transfers, or purchase orders
+
+### 📊 **AI-Assisted Operations**
+- 56-day moving-average stock forecasts with estimated stockout days and reorder quantities
+- Rule-based anomaly flags for below-cost sales, large discounts, stock losses/mismatched movements, and delayed or short-received transfers
+- Invoice and delivery-note image extraction into a matched, human-reviewed purchase-order request
+- Polite English/French debt reminder drafts; messages are not sent automatically
+- Margin-target pricing suggestions; prices are never changed automatically
+- Weekly sales, profit, low-stock, and overdue-debt summaries delivered to company admins/managers
+
 ## Technology Stack
 
 - **Java 17**
@@ -168,6 +182,25 @@ This is the **complete, production-ready backend** with ALL endpoints and featur
 
 #### Dashboard (1 endpoint)
 - `GET /api/v1/dashboard/summary` - KPIs and metrics
+
+#### AI Shop Assistant
+- `POST /api/v1/assistant/ask` - Ask a company-scoped, read-only question (ADMIN/MANAGER)
+
+#### AI-Assisted Operations (ADMIN/MANAGER)
+- `GET /api/v1/ai/forecast?branchId={id}` - 56-day demand and stockout estimate
+- `POST /api/v1/ai/forecast/explanation?language=en|fr` - Explain forecast results
+- `GET /api/v1/ai/anomalies?branchId={id}` - Deterministic anomaly findings with evidence
+- `POST /api/v1/ai/anomalies/explanation?language=en|fr` - Explain anomaly findings
+- `GET /api/v1/ai/pricing-advice?branchId={id}` - Prices needed to reach the configured margin
+- `POST /api/v1/ai/pricing-advice/explanation?language=en|fr` - Explain pricing advice
+- `POST /api/v1/ai/documents/extract?branchId={id}` - Multipart image extraction; returns an unpersisted draft
+- `GET /api/v1/ai/debts/risk?branchId={id}` - Rule-based debt collection priority ranking
+- `POST /api/v1/ai/debts/{debtId}/reminder-draft?language=en|fr` - Draft only; does not send SMS/WhatsApp
+- `GET /api/v1/ai/weekly-summary?branchId={id}` - Summary for the last seven days
+
+Forecasting is a simple 56-day average, not a seasonal model. Lead time defaults to seven days because supplier records are not associated with individual products; a further seven days of safety stock is used. Change these with `AI_DEFAULT_LEAD_DAYS` and `AI_SAFETY_DAYS`. Pricing suggestions use `AI_TARGET_MARGIN_PERCENT` (default 20%) and are recommendations only. The scheduled prior-week summary runs Monday at 08:00 Africa/Douala and can be disabled with `AI_WEEKLY_SUMMARY_ENABLED=false`.
+
+Daily rule-based forecast and anomaly notifications are combined into one review alert per tenant and published at 09:15 Africa/Douala; configure the schedule with `AI_ALERTS_CRON`. Debt-risk scores are transparent collection-priority scores based on days overdue and unpaid balance share, not machine-learning default probabilities. Weekly summary language defaults to English and can be changed with `AI_WEEKLY_SUMMARY_LANGUAGE=fr`.
 
 ## Prerequisites
 
@@ -471,6 +504,17 @@ ENTRYPOINT ["java", "-jar", "app.jar"]
 | SPRING_DATASOURCE_PASSWORD    | Database password        | (blank)         |
 | JWT_SECRET                    | JWT signing key          | (see config)    |
 | JWT_ACCESS_TOKEN_EXPIRATION   | Access token TTL (ms)    | 900000 (15 min) |
+| GROQ_API_KEY                  | Server-side Groq API key | (required for AI) |
+| GROQ_MODEL                    | Groq chat model           | llama-3.3-70b-versatile |
+| GROQ_VISION_MODEL             | Groq image-capable model  | meta-llama/llama-4-scout-17b-16e-instruct |
+| AI_DEFAULT_LEAD_DAYS          | Forecast supplier lead-time assumption | 7 |
+| AI_SAFETY_DAYS                | Forecast safety coverage | 7 |
+| AI_TARGET_MARGIN_PERCENT      | Pricing recommendation target margin | 20 |
+| AI_WEEKLY_SUMMARY_ENABLED     | Enable Monday summary notifications | true |
+
+The assistant endpoint accepts `{"question":"What were my top-selling products this week?"}` with the user's Bearer token. It currently supports top products (up to 90 days), overdue debts, active branches, low-stock items, and recent transfers. The response includes `data.answer` and `data.sources` so the business figures can be checked. Questions and the minimum data needed by selected tools are sent to Groq; debt answers include customer names, invoice numbers, balances, due dates, and branch names, but never customer phone numbers or email addresses. Invoice photos and debt-reminder facts are also sent to the configured Groq models when those features are used. Disclose this processing to customers and review the provider's data-retention terms before enabling the features. Never put the provider key in frontend code or commit it to source control.
+
+Invoice extraction returns a candidate payload for the existing purchase-order endpoint; it does not save a PO or stock receipt. A user must verify product/supplier matches and submit the approved request through `POST /api/v1/purchase-orders`. Reminder drafts are not sent; WhatsApp integration and customer-facing messaging consent are not included. Scheduled weekly summaries are persisted as in-app notifications and may also use notification channels enabled in each user's notification preferences.
 
 ## Troubleshooting
 
